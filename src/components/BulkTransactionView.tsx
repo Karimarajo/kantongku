@@ -33,6 +33,8 @@ interface BulkRow {
   amount: number;
   type: 'incoming' | 'outgoing';
   date: string;
+  time: string; // HH:mm
+  notes: string;
   categoryId: string;
   pocketId: string;
   accountId: string;
@@ -43,6 +45,8 @@ interface BulkRow {
 }
 
 const selectCls = 'h-9 w-full bg-surface-variant/40 border rounded-lg px-2 text-xs text-on-surface focus:outline-none focus:border-primary/60';
+const lblCls = 'text-[10px] font-label-caps text-on-surface-variant uppercase';
+const nowTime = () => { const n = new Date(); return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`; };
 const okBorder = 'border-overlay/10';
 const warnBorder = 'border-amber-400/60';
 
@@ -70,7 +74,7 @@ export default function BulkTransactionView({
   const categoriesFor = (pocketId: string): Category[] => shareOf(pocketId)?.categories ?? categories;
 
   const blankRow = (): BulkRow => ({
-    key: nextKey.current++, title: '', amount: 0, type: 'outgoing', date: localDateKey(),
+    key: nextKey.current++, title: '', amount: 0, type: 'outgoing', date: localDateKey(), time: nowTime(), notes: '',
     categoryId: categories[0]?.id || '', pocketId: pockets[0]?.id || '', accountId: accounts[0]?.id || '',
     guessedDate: false, guessedCategory: false, guessedPocket: false, guessedAccount: false,
   });
@@ -117,6 +121,8 @@ export default function BulkTransactionView({
           amount: Math.max(0, Number(it.nominal) || 0),
           type: it.tipe === 'pemasukan' ? 'incoming' : 'outgoing',
           date: date || today,
+          time: nowTime(),
+          notes: '',
           categoryId: catOk ? it.category_id : (rowCats[0]?.id || ''),
           pocketId: rowPocket,
           accountId: accOk ? it.account_id : (accounts[0]?.id || ''),
@@ -165,7 +171,7 @@ export default function BulkTransactionView({
       const last = prev && prev[prev.length - 1];
       const row = blankRow();
       // Baris baru meniru baris terakhir supaya tidak mengisi ulang pilihan yang sama.
-      return [...(prev || []), last ? { ...row, date: last.date, categoryId: last.categoryId, accountId: last.accountId, pocketId: last.pocketId } : row];
+      return [...(prev || []), last ? { ...row, date: last.date, time: last.time, categoryId: last.categoryId, accountId: last.accountId, pocketId: last.pocketId } : row];
     });
 
   const handleSave = async () => {
@@ -174,13 +180,13 @@ export default function BulkTransactionView({
     setSaveErrors([]);
     try {
       const toItem = (r: BulkRow): BulkItem => {
-        const now = new Date();
         const d = startOfLocalDay(r.date);
-        d.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), 0);
+        const [hh, mm] = (/^\d{2}:\d{2}$/.test(r.time) ? r.time : nowTime()).split(':').map(Number);
+        d.setHours(hh, mm, 0, 0);
         return {
           title: r.title.trim(), amount: r.amount, type: r.type,
           pocketId: r.pocketId, accountId: r.accountId, category: r.categoryId,
-          notes: 'Input banyak sekaligus.', date: d.toISOString(),
+          notes: r.notes.trim() || undefined, date: d.toISOString(),
         };
       };
       const ownRows = rows.filter(r => !shareOf(r.pocketId));
@@ -310,38 +316,67 @@ export default function BulkTransactionView({
       <div className="flex flex-col gap-2.5">
         {rows.map((r, i) => (
           <div key={r.key} className="p-3 rounded-xl border border-overlay/10 bg-surface-variant/20 flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] text-on-surface-variant font-mono-data w-4">{i + 1}</span>
-              <input value={r.title} onChange={(e) => updateRow(r.key, { title: e.target.value })} placeholder={tr('Judul transaksi')} className={`${selectCls} ${r.title.trim() ? okBorder : 'border-rose-400/60'} flex-1 font-semibold`} />
-              <input
-                type="number" inputMode="numeric" min={0} value={r.amount || ''}
-                onChange={(e) => updateRow(r.key, { amount: Math.max(0, Number(e.target.value) || 0) })}
-                placeholder="0"
-                className={`${selectCls} ${r.amount > 0 ? okBorder : 'border-rose-400/60'} w-28 font-mono-data text-right`}
-              />
-              <button type="button" aria-label={tr('Hapus baris')} onClick={() => setRows(prev => prev && prev.filter(x => x.key !== r.key))} className="p-2 text-rose-300 hover:bg-rose-500/10 rounded-lg">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] text-on-surface-variant font-mono-data">#{i + 1}</span>
+              <button type="button" aria-label={tr('Hapus baris')} onClick={() => setRows(prev => prev && prev.filter(x => x.key !== r.key))} className="p-1.5 text-rose-300 hover:bg-rose-500/10 rounded-lg">
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
+            <div className="flex flex-col gap-1">
+              <label className={lblCls}>{tr('Judul Transaksi')}</label>
+              <input value={r.title} onChange={(e) => updateRow(r.key, { title: e.target.value })} placeholder={tr('Judul transaksi')} className={`${selectCls} ${r.title.trim() ? okBorder : 'border-rose-400/60'} font-semibold`} />
+            </div>
             <div className="grid grid-cols-2 gap-2">
-              <input type="date" value={r.date} onChange={(e) => updateRow(r.key, { date: e.target.value, guessedDate: false })} className={`${selectCls} ${r.guessedDate ? warnBorder : okBorder}`} />
-              <select value={r.type} onChange={(e) => updateRow(r.key, { type: e.target.value as 'incoming' | 'outgoing' })} className={`${selectCls} ${okBorder}`}>
-                <option value="outgoing">{tr('Pengeluaran')}</option>
-                <option value="incoming">{tr('Pemasukan')}</option>
-              </select>
-              <select value={r.categoryId} onChange={(e) => updateRow(r.key, { categoryId: e.target.value, guessedCategory: false })} className={`${selectCls} ${r.guessedCategory ? warnBorder : okBorder}`}>
-                {categoriesFor(r.pocketId).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              {shareOf(r.pocketId) ? (
-                <div className={`${selectCls} ${okBorder} flex items-center text-on-surface-variant`}>{tr('Dana kontribusi Anda')}</div>
-              ) : (
-                <select value={r.accountId} onChange={(e) => updateRow(r.key, { accountId: e.target.value, guessedAccount: false })} className={`${selectCls} ${r.guessedAccount ? warnBorder : okBorder}`}>
-                  {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+              <div className="flex flex-col gap-1">
+                <label className={lblCls}>{tr('Nominal')}</label>
+                <input
+                  type="number" inputMode="numeric" min={0} value={r.amount || ''}
+                  onChange={(e) => updateRow(r.key, { amount: Math.max(0, Number(e.target.value) || 0) })}
+                  placeholder="0"
+                  className={`${selectCls} ${r.amount > 0 ? okBorder : 'border-rose-400/60'} font-mono-data text-right`}
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className={lblCls}>{tr('Tipe')}</label>
+                <select value={r.type} onChange={(e) => updateRow(r.key, { type: e.target.value as 'incoming' | 'outgoing' })} className={`${selectCls} ${okBorder}`}>
+                  <option value="outgoing">{tr('Pengeluaran')}</option>
+                  <option value="incoming">{tr('Pemasukan')}</option>
                 </select>
-              )}
-              <select value={r.pocketId} onChange={(e) => setRows(prev => prev && prev.map(x => x.key === r.key ? withPocket(x, e.target.value) : x))} className={`${selectCls} col-span-2 ${r.guessedPocket ? warnBorder : okBorder}`}>
-                {pocketChoices.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className={lblCls}>{tr('Waktu Catatan')}</label>
+                <input type="date" value={r.date} onChange={(e) => updateRow(r.key, { date: e.target.value, guessedDate: false })} className={`${selectCls} ${r.guessedDate ? warnBorder : okBorder}`} />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className={lblCls}>{tr('Jam')}</label>
+                <input type="time" value={r.time} onChange={(e) => updateRow(r.key, { time: e.target.value })} className={`${selectCls} ${okBorder}`} />
+              </div>
+              <div className="flex flex-col gap-1 col-span-2">
+                <label className={lblCls}>{tr('Sumber Dana / Kantong')}</label>
+                <select value={r.pocketId} onChange={(e) => setRows(prev => prev && prev.map(x => x.key === r.key ? withPocket(x, e.target.value) : x))} className={`${selectCls} ${r.guessedPocket ? warnBorder : okBorder}`}>
+                  {pocketChoices.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </div>
+              <div className="flex flex-col gap-1 col-span-2">
+                <label className={lblCls}>{tr('Rekening / Dompet Fisik')}</label>
+                {shareOf(r.pocketId) ? (
+                  <div className={`${selectCls} ${okBorder} flex items-center text-on-surface-variant`}>{tr('Dana kontribusi Anda')}</div>
+                ) : (
+                  <select value={r.accountId} onChange={(e) => updateRow(r.key, { accountId: e.target.value, guessedAccount: false })} className={`${selectCls} ${r.guessedAccount ? warnBorder : okBorder}`}>
+                    {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                  </select>
+                )}
+              </div>
+              <div className="flex flex-col gap-1 col-span-2">
+                <label className={lblCls}>{tr('Kategori')}</label>
+                <select value={r.categoryId} onChange={(e) => updateRow(r.key, { categoryId: e.target.value, guessedCategory: false })} className={`${selectCls} ${r.guessedCategory ? warnBorder : okBorder}`}>
+                  {categoriesFor(r.pocketId).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+              <div className="flex flex-col gap-1 col-span-2">
+                <label className={lblCls}>{tr('Catatan')}</label>
+                <textarea rows={2} value={r.notes} onChange={(e) => updateRow(r.key, { notes: e.target.value })} placeholder={tr('Tuliskan catatan transaksi...')} className="bg-surface-variant/40 border border-overlay/10 rounded-lg p-2 text-xs text-on-surface focus:outline-none focus:border-primary/60 resize-none" />
+              </div>
             </div>
           </div>
         ))}
