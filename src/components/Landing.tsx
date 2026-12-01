@@ -139,7 +139,7 @@ export default function Landing() {
     // as that dark app default, not this page's actual (light or dark)
     // landing color — set it directly so an inspection of <body> itself
     // shows the real value, matching this page's current theme exactly.
-    document.body.style.backgroundColor = theme === 'dark' ? '#0E141F' : '#F8FDF9';
+    document.body.style.backgroundColor = theme === 'dark' ? '#08172B' : '#F3F7FC';
     return () => {
       document.body.style.backgroundColor = '';
     };

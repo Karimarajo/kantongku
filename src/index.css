@@ -718,3 +718,65 @@ h1, h2, h3 {
 aside img[alt="KantongKu Logo"] {
   filter: hue-rotate(58deg) saturate(1.5) brightness(0.75);
 }
+
+/* Admin Console — kartu statistik & tabel mengikuti gaya kartu baru */
+.admin-console .admin-stat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--card-shadow);
+}
+.admin-console .admin-stat .text-primary {
+  color: var(--color-primary);
+}
+.admin-console table thead,
+.admin-console table thead tr {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+}
+.admin-console table th {
+  color: var(--color-on-surface-variant);
+  font-weight: 800;
+}
+.admin-console .app-band h1,
+.admin-console .app-band .text-primary {
+  color: #ffffff;
+}
+.admin-console .app-band button {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+.admin-console .app-band button:hover {
+  background: rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+}
+
+.admin-console .app-band {
+  border-radius: 24px;
+}
+
+/* Landing & Pembayaran — palet biru BCA (menggantikan hijau mint) */
+:root {
+  --color-landing-bg: #f3f7fc;
+  --color-landing-text: #0b2a52;
+  --color-landing-accent: #0a5ca8;
+  --color-landing-on-accent: #ffffff;
+  --color-landing-surface: #0a5ca8;
+}
+[data-landing-theme="dark"] {
+  --color-landing-bg: #08172b;
+  --color-landing-text: #e8f0fa;
+  --color-landing-accent: #2f8fd0;
+  --color-landing-on-accent: #ffffff;
+  --color-landing-surface: #0f2742;
+}
+/* Tombol utama landing: biru solid bersudut 14px dengan bayangan lembut */
+[data-landing-theme] .bg-landing-accent {
+  box-shadow: 0 6px 18px rgba(10, 92, 168, 0.28);
+}
+[data-landing-theme="light"] .bg-landing-surface\/15,
+[data-landing-theme="light"] .bg-landing-surface\/20,
+[data-landing-theme="light"] .bg-landing-surface\/25,
+[data-landing-theme="light"] .bg-landing-surface\/40 {
+  background-color: #ffffff;
+  box-shadow: 0 2px 12px rgba(10, 60, 120, 0.08);
+}

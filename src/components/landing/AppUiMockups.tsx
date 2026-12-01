@@ -19,8 +19,8 @@ function palette(dark: boolean) {
   // illustrative-only and intentionally isolated from both the app's real
   // theme system and the landing page's own --color-landing-* tokens.
   return dark
-    ? { bg: '#111827', surface: '#1f2937', text: '#f3f4f6', sub: '#9ca3af', primary: '#4edea3', onPrimary: '#06281d' }
-    : { bg: '#ffffff', surface: '#eaf1ec', text: '#10160f', sub: '#59645d', primary: '#1f7a4d', onPrimary: '#ffffff' };
+    ? { bg: '#08172b', surface: '#0f2742', text: '#e8f0fa', sub: '#9db3cc', primary: '#6db8f5', onPrimary: '#04223f' }
+    : { bg: '#ffffff', surface: '#eaf1fa', text: '#0b2a52', sub: '#5a6b82', primary: '#0a5ca8', onPrimary: '#ffffff' };
 }
 
 function Frame({ dark, children, className = '' }: MockProps & { children: React.ReactNode; className?: string }) {

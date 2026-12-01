@@ -10,6 +10,8 @@ import PushNotificationToggle from './PushNotificationToggle';
 import QuickActionOrderModal, { QuickActionMeta } from './QuickActionOrderModal';
 import PaymentConfirmModal from './PaymentConfirmModal';
 import {
+  Eye,
+  EyeOff,
   RefreshCw,
   Bell,
   ArrowUpRight,
@@ -136,6 +138,21 @@ export default function HomeDashboard({
   // (lihat markup header di bawah). Update tiap 30 detik — cukup untuk jam
   // yang tidak butuh presisi detik, tidak perlu re-render berlebihan.
   const [now, setNow] = useState(() => new Date());
+
+  // Sembunyikan/tampilkan saldo (ikon mata di kartu Total Saldo). Hanya
+  // tampilan — nilai saldo tidak berubah. Pilihan diingat di perangkat ini.
+  const [hideBalance, setHideBalance] = useState<boolean>(() => {
+    try { return window.localStorage.getItem('kantongku_hide_balance') === '1'; } catch { return false; }
+  });
+  const toggleHideBalance = () => {
+    setHideBalance(prev => {
+      const next = !prev;
+      try { window.localStorage.setItem('kantongku_hide_balance', next ? '1' : '0'); } catch { /* abaikan */ }
+      return next;
+    });
+  };
+  const maskedRupiah = 'Rp ••••••••';
+  const showRupiah = (n: number) => (hideBalance ? maskedRupiah : formatRupiah(n));
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(interval);
@@ -587,12 +604,23 @@ export default function HomeDashboard({
           {/* Hero Section: Total Balance */}
           <section className="glass-card rounded-3xl p-card_padding glow-primary relative overflow-hidden flex flex-col gap-2">
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-            <p className="font-label-caps text-on-surface-variant uppercase flex items-center gap-[12px]">
-              <Wallet className="w-5 h-5 text-primary" />
-              {tr("Total Saldo Seluruhnya")}
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-label-caps text-on-surface-variant uppercase flex items-center gap-[12px]">
+                <Wallet className="w-5 h-5 text-primary" />
+                {tr("Total Saldo Seluruhnya")}
+              </p>
+              <button
+                type="button"
+                onClick={toggleHideBalance}
+                aria-label={hideBalance ? tr('Tampilkan saldo') : tr('Sembunyikan saldo')}
+                title={hideBalance ? tr('Tampilkan saldo') : tr('Sembunyikan saldo')}
+                className="relative z-10 w-9 h-9 -mr-1 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-white/15 active:scale-90 transition-all"
+              >
+                {hideBalance ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              </button>
+            </div>
             <h2 className="font-display-lg text-primary tracking-tight glow-text-primary text-2xl font-bold">
-              {formatRupiah(totalBalance)}
+              {showRupiah(totalBalance)}
             </h2>
             <div className="flex items-center gap-2 mt-1">
               {trendPercent > 0 && (
@@ -669,7 +697,7 @@ export default function HomeDashboard({
                   <p className={`text-[10px] font-bold uppercase tracking-wider truncate pr-6 ${colorTextClass}`}>
                     {p.name}
                   </p>
-                  <p className="text-md font-bold text-on-surface font-mono mt-0.5">{formatRupiah(p.balance)}</p>
+                  <p className="text-md font-bold text-on-surface font-mono mt-0.5">{showRupiah(p.balance)}</p>
                   <span className="text-[9px] text-on-surface-variant/50 italic truncate mt-0.5 block">{p.tag}</span>
                 </div>
               );
@@ -700,7 +728,7 @@ export default function HomeDashboard({
                   <p className={`text-[10px] font-bold uppercase tracking-wider truncate pr-6 ${colorTextClass}`}>
                     {p.name}
                   </p>
-                  <p className="text-md font-bold text-on-surface font-mono mt-0.5">{formatRupiah(p.balance)}</p>
+                  <p className="text-md font-bold text-on-surface font-mono mt-0.5">{showRupiah(p.balance)}</p>
                   <span className="text-[9px] text-indigo-300/70 truncate mt-0.5 block">Milik {sp.ownerName || 'orang lain'}</span>
                 </div>
               );

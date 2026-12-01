@@ -155,7 +155,7 @@ interface AnalyticsData {
 
 // Palet warna tetap (bukan acak) supaya urutan legend konsisten antar render
 // — dipakai bergiliran per baris breakdown di chart lokasi/browser/device.
-const ANALYTICS_CHART_COLORS = ['#4EDEA3', '#38BDF8', '#F59E0B', '#F472B6', '#A78BFA', '#FB923C', '#2DD4BF', '#94A3B8'];
+const ANALYTICS_CHART_COLORS = ['#0A5CA8', '#35B6C4', '#F5871F', '#7AA7D9', '#2F8FD0', '#F472B6', '#6DB8F5', '#94A3B8'];
 
 // Horizontal bar chart generik berbasis count (bukan Rupiah) — dipakai untuk
 // breakdown lokasi/browser/device di tab Analytics. Terpisah dari
@@ -749,14 +749,17 @@ export default function AdminConsole() {
   }
 
   return (
-    <div className="min-h-screen bg-body-bg text-on-surface font-body-md px-4 py-8 md:px-10">
-      <div className="max-w-5xl mx-auto flex flex-col gap-6">
-        <div className="flex items-center justify-between">
+    <div className="admin-console min-h-screen bg-body-bg text-on-surface font-body-md px-4 py-5 md:px-10 md:py-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-5">
+        <div className="app-band rounded-3xl px-4 py-4 md:px-6 md:py-5 flex flex-wrap items-center justify-between gap-3 shadow-[0_10px_26px_rgba(10,92,168,0.28)]">
           <div className="flex items-center gap-3">
-            <BrandLogo className="w-9 h-9" glow={false} />
-            <h1 className="font-headline-md text-xl font-bold text-primary">Admin Console</h1>
+            <BrandLogo className="w-9 h-9 text-white" glow={false} />
+            <div className="flex flex-col leading-tight">
+              <h1 className="font-headline-md text-xl font-extrabold text-white">Admin Console</h1>
+              <span className="text-[11px] text-white/75">KantongKu · panel pengelola</span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {adminPushStatus !== 'unsupported' && adminPushStatus !== 'checking' && (
               <button
                 onClick={handleToggleAdminPush}
@@ -785,34 +788,34 @@ export default function AdminConsole() {
           </span>
         )}
 
-        <div className="flex gap-2 border-b border-overlay/10">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
           <button
             onClick={() => setTab('dashboard')}
-            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${tab === 'dashboard' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+            className={`shrink-0 whitespace-nowrap px-4 h-10 rounded-full text-sm font-bold transition-colors ${tab === 'dashboard' ? 'bg-primary text-on-primary shadow-[0_4px_14px_rgba(10,92,168,0.25)]' : 'bg-surface text-on-surface-variant border border-overlay/10 hover:text-on-surface'}`}
           >
             Dashboard
           </button>
           <button
             onClick={() => setTab('orders')}
-            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${tab === 'orders' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+            className={`shrink-0 whitespace-nowrap px-4 h-10 rounded-full text-sm font-bold transition-colors ${tab === 'orders' ? 'bg-primary text-on-primary shadow-[0_4px_14px_rgba(10,92,168,0.25)]' : 'bg-surface text-on-surface-variant border border-overlay/10 hover:text-on-surface'}`}
           >
             Order Pending
           </button>
           <button
             onClick={() => setTab('users')}
-            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${tab === 'users' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+            className={`shrink-0 whitespace-nowrap px-4 h-10 rounded-full text-sm font-bold transition-colors ${tab === 'users' ? 'bg-primary text-on-primary shadow-[0_4px_14px_rgba(10,92,168,0.25)]' : 'bg-surface text-on-surface-variant border border-overlay/10 hover:text-on-surface'}`}
           >
             Daftar Akun
           </button>
           <button
             onClick={() => setTab('analytics')}
-            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${tab === 'analytics' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+            className={`shrink-0 whitespace-nowrap px-4 h-10 rounded-full text-sm font-bold transition-colors ${tab === 'analytics' ? 'bg-primary text-on-primary shadow-[0_4px_14px_rgba(10,92,168,0.25)]' : 'bg-surface text-on-surface-variant border border-overlay/10 hover:text-on-surface'}`}
           >
             Analytics
           </button>
           <button
             onClick={() => setTab('support')}
-            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${tab === 'support' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+            className={`shrink-0 whitespace-nowrap px-4 h-10 rounded-full text-sm font-bold transition-colors flex items-center gap-1.5 ${tab === 'support' ? 'bg-primary text-on-primary shadow-[0_4px_14px_rgba(10,92,168,0.25)]' : 'bg-surface text-on-surface-variant border border-overlay/10 hover:text-on-surface'}`}
           >
             Pesan Masuk
             {supportMessages.filter((m) => m.status === 'new').length > 0 && (
@@ -835,62 +838,62 @@ export default function AdminConsole() {
               <p className="text-sm text-on-surface-variant/60 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Memuat statistik...</p>
             ) : (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-surface-variant/30 border border-overlay/10 rounded-2xl p-5 flex flex-col gap-2">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="admin-stat rounded-2xl p-4 flex flex-col gap-1.5">
                     <div className="flex items-center gap-2 text-primary">
                       <Wallet className="w-4 h-4" />
                       <span className="text-xs font-label-caps uppercase tracking-wider">Total Pendapatan</span>
                     </div>
-                    <p className="font-mono-data text-2xl font-bold text-on-surface">{formatCurrency(stats.totalRevenue)}</p>
+                    <p className="font-mono-data text-xl md:text-2xl font-extrabold text-on-surface">{formatCurrency(stats.totalRevenue)}</p>
                   </div>
-                  <div className="bg-surface-variant/30 border border-overlay/10 rounded-2xl p-5 flex flex-col gap-2">
+                  <div className="admin-stat rounded-2xl p-4 flex flex-col gap-1.5">
                     <div className="flex items-center gap-2 text-primary">
                       <ShoppingBag className="w-4 h-4" />
                       <span className="text-xs font-label-caps uppercase tracking-wider">Pembelian Sukses</span>
                     </div>
-                    <p className="font-mono-data text-2xl font-bold text-on-surface">{stats.successfulOrders}</p>
+                    <p className="font-mono-data text-xl md:text-2xl font-extrabold text-on-surface">{stats.successfulOrders}</p>
                   </div>
-                  <div className="bg-surface-variant/30 border border-overlay/10 rounded-2xl p-5 flex flex-col gap-2">
+                  <div className="admin-stat rounded-2xl p-4 flex flex-col gap-1.5">
                     <div className="flex items-center gap-2 text-primary">
                       <Users2 className="w-4 h-4" />
                       <span className="text-xs font-label-caps uppercase tracking-wider">Akun Aktif</span>
                     </div>
-                    <p className="font-mono-data text-2xl font-bold text-on-surface">{stats.activeUsers}</p>
+                    <p className="font-mono-data text-xl md:text-2xl font-extrabold text-on-surface">{stats.activeUsers}</p>
                   </div>
-                  <div className="bg-surface-variant/30 border border-overlay/10 rounded-2xl p-5 flex flex-col gap-2">
+                  <div className="admin-stat rounded-2xl p-4 flex flex-col gap-1.5">
                     <div className="flex items-center gap-2 text-primary">
                       <Percent className="w-4 h-4" />
                       <span className="text-xs font-label-caps uppercase tracking-wider">Tingkat Konversi</span>
                     </div>
-                    <p className="font-mono-data text-2xl font-bold text-on-surface">{stats.conversionRate}%</p>
+                    <p className="font-mono-data text-xl md:text-2xl font-extrabold text-on-surface">{stats.conversionRate}%</p>
                   </div>
-                  <div className="bg-surface-variant/30 border border-overlay/10 rounded-2xl p-5 flex flex-col gap-2">
+                  <div className="admin-stat rounded-2xl p-4 flex flex-col gap-1.5">
                     <div className="flex items-center gap-2 text-amber-400">
                       <Hourglass className="w-4 h-4" />
                       <span className="text-xs font-label-caps uppercase tracking-wider">Order Menunggu</span>
                     </div>
-                    <p className="font-mono-data text-2xl font-bold text-on-surface">{stats.pendingOrders}</p>
+                    <p className="font-mono-data text-xl md:text-2xl font-extrabold text-on-surface">{stats.pendingOrders}</p>
                   </div>
-                  <div className="bg-surface-variant/30 border border-overlay/10 rounded-2xl p-5 flex flex-col gap-2">
+                  <div className="admin-stat rounded-2xl p-4 flex flex-col gap-1.5">
                     <div className="flex items-center gap-2 text-on-surface-variant">
                       <TimerOff className="w-4 h-4" />
                       <span className="text-xs font-label-caps uppercase tracking-wider">Order Kedaluwarsa</span>
                     </div>
-                    <p className="font-mono-data text-2xl font-bold text-on-surface">{stats.expiredOrders}</p>
+                    <p className="font-mono-data text-xl md:text-2xl font-extrabold text-on-surface">{stats.expiredOrders}</p>
                   </div>
-                  <div className="bg-surface-variant/30 border border-overlay/10 rounded-2xl p-5 flex flex-col gap-2">
+                  <div className="admin-stat rounded-2xl p-4 flex flex-col gap-1.5">
                     <div className="flex items-center gap-2 text-rose-400">
                       <XCircle className="w-4 h-4" />
                       <span className="text-xs font-label-caps uppercase tracking-wider">Order Dibatalkan</span>
                     </div>
-                    <p className="font-mono-data text-2xl font-bold text-on-surface">{stats.cancelledOrders}</p>
+                    <p className="font-mono-data text-xl md:text-2xl font-extrabold text-on-surface">{stats.cancelledOrders}</p>
                   </div>
-                  <div className="bg-surface-variant/30 border border-overlay/10 rounded-2xl p-5 flex flex-col gap-2">
+                  <div className="admin-stat rounded-2xl p-4 flex flex-col gap-1.5">
                     <div className="flex items-center gap-2 text-on-surface-variant">
                       <ShoppingBag className="w-4 h-4" />
                       <span className="text-xs font-label-caps uppercase tracking-wider">Total Order Dibuat</span>
                     </div>
-                    <p className="font-mono-data text-2xl font-bold text-on-surface">{stats.totalOrders}</p>
+                    <p className="font-mono-data text-xl md:text-2xl font-extrabold text-on-surface">{stats.totalOrders}</p>
                   </div>
                 </div>
 
@@ -1349,19 +1352,19 @@ export default function AdminConsole() {
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="bg-surface-variant/30 border border-overlay/10 rounded-2xl p-5 flex flex-col gap-2">
+                  <div className="admin-stat rounded-2xl p-4 flex flex-col gap-1.5">
                     <div className="flex items-center gap-2 text-primary">
                       <Globe className="w-4 h-4" />
                       <span className="text-xs font-label-caps uppercase tracking-wider">Total Page View</span>
                     </div>
-                    <p className="font-mono-data text-2xl font-bold text-on-surface">{analytics.totalViews}</p>
+                    <p className="font-mono-data text-xl md:text-2xl font-extrabold text-on-surface">{analytics.totalViews}</p>
                   </div>
-                  <div className="bg-surface-variant/30 border border-overlay/10 rounded-2xl p-5 flex flex-col gap-2">
+                  <div className="admin-stat rounded-2xl p-4 flex flex-col gap-1.5">
                     <div className="flex items-center gap-2 text-primary">
                       <Users2 className="w-4 h-4" />
                       <span className="text-xs font-label-caps uppercase tracking-wider">Unique Visitor</span>
                     </div>
-                    <p className="font-mono-data text-2xl font-bold text-on-surface">{analytics.uniqueVisitors}</p>
+                    <p className="font-mono-data text-xl md:text-2xl font-extrabold text-on-surface">{analytics.uniqueVisitors}</p>
                   </div>
                 </div>
 

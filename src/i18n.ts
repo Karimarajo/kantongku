@@ -169,6 +169,8 @@ const EN: Record<string, string> = {
   'Rekening / Dompet Fisik': 'Account / Physical Wallet',
   'Paylater': 'Paylater',
   'Kategori': 'Category',
+  'Tampilkan saldo': 'Show balance',
+  'Sembunyikan saldo': 'Hide balance',
   'Isi teks atau unggah berkas terlebih dahulu': 'Enter text or upload a file first',
   'Jenis berkas tidak didukung. Gunakan foto, PDF, audio, atau file teks/CSV.': 'Unsupported file type. Use a photo, PDF, audio, or text/CSV file.',
   'Berkas terlalu besar (maks 12 MB).': 'File is too large (max 12 MB).',
