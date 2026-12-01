@@ -608,7 +608,7 @@ export default function AccountView({
         {formMode === 'list' && (
           <button
             onClick={handleOpenAdd}
-            className="flex items-center gap-1.5 px-4 h-11 bg-primary text-on-primary rounded-xl text-xs font-bold transition-all active:scale-95 shadow-[0_4px_15px_rgba(78,222,163,0.2)]"
+            className="flex items-center gap-1.5 px-4 h-11 bg-primary text-on-primary rounded-xl text-xs font-bold transition-all active:scale-95 shadow-[0_4px_15px_rgba(10,92,168,0.2)]"
           >
             <Plus className="w-4 h-4" />
             {tr('Tambah Wallet')}
@@ -915,7 +915,7 @@ export default function AccountView({
                       <button
                         type="submit"
                         disabled={totalAllocatedInput !== selectedAccount.balance}
-                        className="flex-1 h-10 bg-primary text-on-primary rounded-xl font-bold text-xs flex items-center justify-center gap-1 hover:opacity-95 disabled:opacity-50 transition-all shadow-[0_4px_12px_rgba(78,222,163,0.15)] active:scale-[0.98]"
+                        className="flex-1 h-10 bg-primary text-on-primary rounded-xl font-bold text-xs flex items-center justify-center gap-1 hover:opacity-95 disabled:opacity-50 transition-all shadow-[0_4px_12px_rgba(10,92,168,0.15)] active:scale-[0.98]"
                       >
                         <Save className="w-4 h-4" />
                         {tr('Simpan Alokasi')}
@@ -1206,7 +1206,7 @@ export default function AccountView({
             <div className="flex gap-2.5 mt-3 pt-3 border-t border-overlay/5">
               <button
                 type="submit"
-                className="flex-1 h-11 bg-primary text-on-primary rounded-xl font-headline-sm text-sm font-bold flex items-center justify-center gap-1.5 hover:opacity-95 transition-all shadow-[0_4px_15px_rgba(78,222,163,0.15)] active:scale-[0.98]"
+                className="flex-1 h-11 bg-primary text-on-primary rounded-xl font-headline-sm text-sm font-bold flex items-center justify-center gap-1.5 hover:opacity-95 transition-all shadow-[0_4px_15px_rgba(10,92,168,0.15)] active:scale-[0.98]"
               >
                 <Save className="w-4 h-4" />
                 {tr('Simpan Wallet')}

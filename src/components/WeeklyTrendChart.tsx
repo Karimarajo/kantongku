@@ -81,19 +81,19 @@ export default function WeeklyTrendChart({ weeklyTrendData, totalLabel, onOpenMo
         <svg className="w-full h-full" viewBox="0 0 400 160" preserveAspectRatio="none">
           <defs>
             <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="rgba(78, 222, 163, 0.4)" />
-              <stop offset="100%" stopColor="rgba(78, 222, 163, 0.0)" />
+              <stop offset="0%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0.35 }} />
+              <stop offset="100%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0 }} />
             </linearGradient>
           </defs>
 
           <path d={`M ${coords[0].x} 140 ${pathString} L ${coords[coords.length - 1].x} 140 Z`} fill="url(#chartGradient)" />
 
-          <path d={pathString} fill="none" stroke="#4edea3" strokeWidth="3" className="filter drop-shadow-[0_0_5px_rgba(78,222,163,0.6)]" />
+          <path d={pathString} fill="none" style={{ stroke: 'var(--color-primary)' }} strokeWidth="3" />
 
           {coords.map((pt, idx) => (
             <g key={idx} className="cursor-pointer" onClick={() => setSelectedWeek(idx === selectedWeek ? null : idx)}>
               <circle cx={pt.x} cy={pt.y} r={selectedWeek === idx ? '7' : '4'} className={`${selectedWeek === idx ? 'fill-primary animate-pulse' : 'fill-surface stroke-primary'} transition-all`} strokeWidth="2" />
-              <circle cx={pt.x} cy={pt.y} r="1.5" fill="#0B111E" />
+              <circle cx={pt.x} cy={pt.y} r="1.5" style={{ fill: 'var(--color-surface)' }} />
             </g>
           ))}
         </svg>

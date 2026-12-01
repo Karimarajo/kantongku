@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800;6..12,900&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -6,8 +6,8 @@
      lalu sans-serif generik kalau Space Grotesk gagal load. Semua ANGKA
      (nominal rupiah, persen, statistik) tetap pakai --font-mono di bawah —
      lihat className="font-mono tabular-nums" di komponen-komponen angka. */
-  --font-sans: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Nunito Sans", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
+  --font-mono: "Nunito Sans", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
   /* restyle/modern-financial-tokens — Sora is the headline/display face in
      the new "Modern Financial" design system; --font-sans (Space Grotesk)
      stays the body/label/UI/caption face exactly as before. Wired to the
@@ -15,7 +15,7 @@
      these three existed in ~30 components already but had no font-family
      of their own (silently inherited body's Space Grotesk), same
      never-registered-as-real-CSS gap font-mono-data used to have. */
-  --font-headline: "Sora", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
+  --font-headline: "Nunito Sans", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
 
   /* restyle/modern-financial-tokens — "Modern Financial" palette. Token
      NAMES are unchanged (still primary/primary-container/surface/
@@ -466,4 +466,255 @@ body {
   input, select, textarea {
     font-size: 16px !important;
   }
+}
+
+/* ==========================================================================
+   Restyle "myBCA" — tampilan baru (hanya visual, tanpa mengubah logika).
+   Blok ini sengaja ada di PALING AKHIR file: aturan tanpa @layer menang atas
+   utilitas Tailwind & token @theme di atas, dan yang belakangan menang atas
+   yang lebih dulu pada spesifisitas sama. Isi:
+   - palet biru ala myBCA untuk mode Terang & Gelap (nama token tidak berubah,
+     jadi semua komponen yang memakai bg-primary/text-on-surface dst otomatis ikut)
+   - kartu putih berbayang lembut, kartu saldo gradasi biru-tosca
+   - header biru melengkung (mobile), bottom nav biru + tombol tengah berlian
+   - ubin ikon "berlian" untuk Aksi Cepat
+   ========================================================================== */
+
+/* Mode Gelap (default sebelum tema dimuat) — biru navy */
+:root,
+:root[data-theme="dark"] {
+  --color-primary: #6db8f5;
+  --color-primary-container: #0a5ca8;
+  --color-secondary: #8cc6f7;
+  --color-secondary-container: #12406e;
+  --color-on-primary: #04223f;
+
+  --color-surface: #0f2742;
+  --color-surface-variant: #163453;
+  --color-on-surface: #e8f0fa;
+  --color-on-surface-variant: #9db3cc;
+  --color-outline: #4a6584;
+  --color-outline-variant: #25415f;
+
+  --color-overlay: #ffffff;
+  --color-danger: #ff8a93;
+  --color-warning: #ffbb5b;
+  --color-success: #4ade80;
+  --color-body-bg: #08172b;
+  --color-body-text: #e8f0fa;
+
+  --glass-strong: #0f2742;
+  --glass-soft: #0f2742;
+  --glass-border: #25415f;
+  --glow-primary-shadow: rgba(10, 92, 168, 0.35);
+  --glow-primary-border: transparent;
+  --glow-border-primary-shadow: rgba(109, 184, 245, 0.08);
+  --glow-border-primary-border: rgba(109, 184, 245, 0.25);
+  --glow-secondary-shadow: rgba(109, 184, 245, 0.12);
+  --glow-text-primary-shadow: transparent;
+  --scrollbar-thumb: rgba(109, 184, 245, 0.2);
+  --scrollbar-thumb-hover: rgba(109, 184, 245, 0.4);
+
+  --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --tile-bg: rgba(109, 184, 245, 0.16);
+  --band-bg:
+    radial-gradient(circle at 88% -12%, rgba(255, 255, 255, 0.10), transparent 46%),
+    radial-gradient(circle at 4% 118%, rgba(255, 255, 255, 0.06), transparent 42%),
+    linear-gradient(160deg, #06274f 0%, #0a4283 62%, #115aa6 100%);
+}
+
+/* Mode Terang — persis nuansa myBCA: biru #0A5CA8, latar biru-abu muda, kartu putih */
+:root[data-theme="light"] {
+  --color-primary: #0a5ca8;
+  --color-primary-container: #d6e9fa;
+  --color-secondary: #2f8fd0;
+  --color-secondary-container: #ddeefb;
+  --color-on-primary: #ffffff;
+
+  --color-surface: #ffffff;
+  --color-surface-variant: #eaf1fa;
+  --color-on-surface: #0b2a52;
+  --color-on-surface-variant: #5a6b82;
+  --color-outline: #c5d3e5;
+  --color-outline-variant: #dce6f2;
+
+  --color-overlay: #0b2a52;
+  --color-danger: #c8102e;
+  --color-warning: #f5871f;
+  --color-success: #1e8e3e;
+  --color-body-bg: #eef3f9;
+  --color-body-text: #0b2a52;
+
+  --glass-strong: #ffffff;
+  --glass-soft: #ffffff;
+  --glass-border: #dce6f2;
+  --glow-primary-shadow: rgba(10, 92, 168, 0.28);
+  --glow-primary-border: transparent;
+  --glow-border-primary-shadow: rgba(10, 92, 168, 0.08);
+  --glow-border-primary-border: rgba(10, 92, 168, 0.22);
+  --glow-secondary-shadow: rgba(47, 143, 208, 0.1);
+  --glow-text-primary-shadow: transparent;
+  --scrollbar-thumb: rgba(10, 92, 168, 0.18);
+  --scrollbar-thumb-hover: rgba(10, 92, 168, 0.38);
+
+  --card-shadow: 0 2px 12px rgba(10, 60, 120, 0.08);
+  --tile-bg: #ddeefb;
+  --band-bg:
+    radial-gradient(circle at 88% -12%, rgba(255, 255, 255, 0.16), transparent 46%),
+    radial-gradient(circle at 4% 118%, rgba(255, 255, 255, 0.09), transparent 42%),
+    linear-gradient(160deg, #0a4c9a 0%, #0a63b5 62%, #1a7fcb 100%);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Kartu: putih/navy solid, sudut 16px, bayangan lembut (tanpa blur kaca) */
+.glass-card,
+:root[data-theme="light"] .card-elevated {
+  background: var(--color-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--card-shadow);
+  border-radius: 16px;
+}
+:root[data-theme="light"] .card-elevated:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+}
+
+/* Kartu Total Saldo — gradasi biru -> tosca seperti kartu rekening myBCA */
+.glow-primary {
+  background: linear-gradient(120deg, #0a57a5 0%, #1e86cc 55%, #35b6c4 100%);
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 10px 26px var(--glow-primary-shadow);
+  color: #ffffff;
+}
+.glow-primary .text-primary,
+.glow-primary .text-on-surface,
+.glow-primary .text-on-surface-variant {
+  color: #ffffff;
+}
+.glow-primary .text-on-surface-variant {
+  color: rgba(255, 255, 255, 0.86);
+}
+.glow-primary [class*="bg-primary"],
+.glow-primary [class*="bg-overlay"],
+.glow-primary [class*="bg-rose"] {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.glow-primary [class*="text-rose"] {
+  color: #ffe1e4;
+}
+.glow-primary .blur-3xl {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Kartu kantong berwarna: tetap pakai warna kantong, sudut seragam */
+.pocket-color-card {
+  border-radius: 14px;
+}
+
+/* Header biru melengkung (mobile) — dipakai App.tsx pada .app-band */
+.app-band {
+  background: var(--band-bg);
+  border-radius: 0 0 26px 26px;
+}
+.app-band img {
+  filter: brightness(0) invert(1);
+}
+
+/* Bottom nav biru. Tombol tengah: berlian biru muda menonjol ke atas */
+.bottom-nav-bar,
+:root[data-theme="light"] .bottom-nav-bar {
+  background: linear-gradient(180deg, #0b63b5 0%, #0a4f98 100%);
+  border-top: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.nav-fab {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  margin-top: -34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: none;
+  border: none;
+}
+.nav-fab::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 17px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #3cb9f4 0%, #0a7acb 100%);
+  box-shadow: 0 0 0 4px #0b5ca9, 0 8px 18px rgba(8, 70, 150, 0.45);
+  transition: transform 0.15s ease;
+}
+.nav-fab:active::before {
+  transform: rotate(45deg) scale(0.92);
+}
+.nav-fab > * {
+  position: relative;
+}
+
+/* Ubin ikon "berlian" (Aksi Cepat) */
+.quick-tile {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+}
+.quick-tile::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 13px;
+  transform: rotate(45deg);
+  background: var(--tile-bg);
+}
+.quick-tile > * {
+  position: relative;
+}
+
+/* Warna uang: merah tua untuk pengeluaran, hijau tua untuk pemasukan (terang) */
+:root[data-theme="light"] .text-rose-300,
+:root[data-theme="light"] .text-rose-400,
+:root[data-theme="light"] .text-rose-500 {
+  color: #c8102e;
+}
+:root[data-theme="light"] .text-emerald-300,
+:root[data-theme="light"] .text-emerald-400 {
+  color: #1e8e3e;
+}
+
+/* Tombol utama: biru solid, sudut 12px, tanpa glow hijau */
+button.bg-primary,
+a.bg-primary {
+  box-shadow: 0 4px 14px rgba(10, 92, 168, 0.22);
+}
+
+/* Judul: tebal & rapat seperti myBCA */
+h1, h2, h3 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.glow-primary p {
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Logo di sidebar desktop: hijau mint -> biru BCA */
+aside img[alt="KantongKu Logo"] {
+  filter: hue-rotate(58deg) saturate(1.5) brightness(0.75);
 }

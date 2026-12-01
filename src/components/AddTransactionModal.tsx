@@ -783,7 +783,7 @@ export default function AddTransactionModal({
                   <label className="w-full aspect-[4/3] bg-surface/50 border border-overlay/5 rounded-xl flex flex-col items-center justify-center gap-4 p-6 relative overflow-hidden group border-dashed hover:border-primary/40 duration-200 cursor-pointer">
                     <input type="file" id="upload-struk-input" accept="image/*" onChange={(e) => handleFileChange(e, 'image')} className="hidden" />
                     <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    <div className="absolute left-0 right-0 h-0.5 bg-primary/40 shadow-[0_0_15px_#4edea3] top-1/4 animate-bounce" />
+                    <div className="absolute left-0 right-0 h-0.5 bg-primary/40 shadow-[0_0_15px_#2f8fd0] top-1/4 animate-bounce" />
                     <Camera className="w-12 h-12 text-primary/80" />
                     <div className="flex flex-col gap-1">
                       <p className="text-sm font-medium text-on-surface">{tr('Ambil Foto atau Klik Upload Struk')}</p>
@@ -1040,7 +1040,7 @@ export default function AddTransactionModal({
                 <textarea placeholder={tr('Tuliskan catatan transaksi...')} value={notes} onChange={(e) => setNotes(e.target.value)} className="h-16 bg-surface-variant/40 border border-overlay/10 rounded-lg p-3 text-on-surface text-xs focus:outline-none focus:border-primary/60 resize-none" />
               </div>
 
-              <button type="submit" className="w-full h-13 mt-2 bg-primary text-on-primary font-headline-sm rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all shadow-[0_4px_15px_rgba(78,222,163,0.2)]">
+              <button type="submit" className="w-full h-13 mt-2 bg-primary text-on-primary font-headline-sm rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all shadow-[0_4px_15px_rgba(10,92,168,0.2)]">
                 <CheckCircle2 className="w-5 h-5" /> {editingTransaction ? tr('Simpan Perubahan') : tr('Simpan Transaksi')}
               </button>
             </form>

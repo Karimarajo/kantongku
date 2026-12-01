@@ -492,7 +492,7 @@ export default function HomeDashboard({
           Profil seperti biasa). */}
       <header className="flex justify-between items-center w-full bg-transparent z-40 relative pt-1 pb-1 md:pt-0">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full overflow-hidden border border-overlay/10 flex-shrink-0">
+          <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/70 md:border md:border-overlay/10 flex-shrink-0">
             <img
               alt="User Avatar"
               className="w-full h-full object-cover"
@@ -500,14 +500,14 @@ export default function HomeDashboard({
             />
           </div>
           <div>
-            <p className="font-label-caps text-[10px] text-on-surface-variant/60 uppercase tracking-widest md:hidden">
+            <p className="font-label-caps text-[10px] text-white/80 uppercase tracking-widest md:hidden">
               {tr('Welcome back,')}
             </p>
-            <p className="text-[11px] text-on-surface-variant font-mono-data">
+            <p className="text-[11px] text-white/80 md:text-on-surface-variant font-mono-data">
               <span className="md:hidden">{headerDateStringMobile} • {headerTimeString}</span>
               <span className="hidden md:inline">{headerDateString} • {headerTimeString}</span>
             </p>
-            <h1 className="font-headline-sm text-on-surface text-base font-semibold leading-tight">
+            <h1 className="font-headline-sm text-white md:text-on-surface text-base font-bold leading-tight">
               {tr('Halo,')} {userProfile.name}
             </h1>
           </div>
@@ -533,11 +533,11 @@ export default function HomeDashboard({
                 onMarkAllNotificationsRead();
               }
             }}
-            className="w-10 h-10 rounded-full bg-surface-variant border border-overlay/10 flex items-center justify-center text-primary hover:bg-overlay/5 transition-colors relative"
+            className="w-10 h-10 rounded-full bg-white/15 text-white md:bg-surface-variant md:text-primary border border-white/25 md:border-overlay/10 flex items-center justify-center hover:bg-white/25 md:hover:bg-overlay/5 transition-colors relative"
           >
             <Bell className="w-5 h-5" />
             {unreadNotifCount > 0 && (
-              <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-rose-500 rounded-full border border-background animate-pulse" />
+              <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-[#f5871f] rounded-full border border-white/80 animate-pulse" />
             )}
           </button>
 
@@ -738,7 +738,7 @@ export default function HomeDashboard({
                         hardcoded, sama persis di dark & light mode, lihat
                         index.css), ikon jadi hitam #0e141f menggantikan
                         bg-surface-variant + text-primary sebelumnya. */}
-                    <div className="w-12 h-12 rounded-full bg-[#5bffb9] border border-overlay/10 flex items-center justify-center text-[#0e141f] group-hover:opacity-90 group-active:scale-95 transition-all shadow-[0_0_10px_rgba(78,222,163,0.05)]">
+                    <div className="quick-tile group-hover:opacity-90 group-active:scale-95 transition-all">
                       <Icon className="w-5 h-5" />
                     </div>
                     <span className="font-label-caps text-on-surface-variant text-center text-[9px] leading-tight">{action.label}</span>
@@ -1118,7 +1118,7 @@ export default function HomeDashboard({
                 </button>
                 <button
                   type="submit"
-                  className="w-full h-10 rounded-lg text-xs font-label-caps bg-primary text-on-primary font-bold shadow-[0_2px_10px_rgba(78,222,163,0.2)]"
+                  className="w-full h-10 rounded-lg text-xs font-label-caps bg-primary text-on-primary font-bold shadow-[0_2px_10px_rgba(10,92,168,0.2)]"
                 >
                   Transfer
                 </button>
@@ -1193,7 +1193,7 @@ export default function HomeDashboard({
                 </button>
                 <button
                   type="submit"
-                  className="w-full h-10 rounded-lg text-xs font-label-caps bg-primary text-on-primary font-bold shadow-[0_2px_10px_rgba(78,222,163,0.2)]"
+                  className="w-full h-10 rounded-lg text-xs font-label-caps bg-primary text-on-primary font-bold shadow-[0_2px_10px_rgba(10,92,168,0.2)]"
                 >
                   Top Up
                 </button>

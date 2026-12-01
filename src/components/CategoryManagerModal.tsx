@@ -438,7 +438,7 @@ export default function CategoryManagerModal({
               <div className="flex gap-2.5 mt-3 pt-3 border-t border-overlay/5">
                 <button
                   type="submit"
-                  className="flex-1 h-11 bg-primary text-on-primary rounded-xl font-headline-sm text-sm font-bold flex items-center justify-center gap-1.5 hover:opacity-95 transition-all shadow-[0_4px_15px_rgba(78,222,163,0.15)] active:scale-[0.98]"
+                  className="flex-1 h-11 bg-primary text-on-primary rounded-xl font-headline-sm text-sm font-bold flex items-center justify-center gap-1.5 hover:opacity-95 transition-all shadow-[0_4px_15px_rgba(10,92,168,0.15)] active:scale-[0.98]"
                 >
                   <Save className="w-4 h-4" />
                   {tr('Simpan Kategori')}

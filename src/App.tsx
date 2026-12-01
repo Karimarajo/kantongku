@@ -213,9 +213,9 @@ export default function App() {
   useLayoutEffect(() => {
     try {
       const cached = window.localStorage.getItem(THEME_STORAGE_KEY);
-      document.documentElement.setAttribute('data-theme', cached === 'light' ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', cached === 'dark' ? 'dark' : 'light');
     } catch {
-      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.setAttribute('data-theme', 'light');
     }
   }, []);
 
@@ -246,7 +246,7 @@ export default function App() {
   const [isReminderModalOpen, setIsReminderModalOpen] = useState<boolean>(false);
   const [historyInitialFilter, setHistoryInitialFilter] = useState<{ category?: string } | undefined>(undefined);
 
-  const DEFAULT_SETTINGS: AppSettings = { currency: 'IDR', theme: 'dark', alarmRem: true, language: 'id' };
+  const DEFAULT_SETTINGS: AppSettings = { currency: 'IDR', theme: 'light', alarmRem: true, language: 'id' };
   const [appSettings, setAppSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
 
   // Clear in-memory state back to the mockup defaults (used on logout / forced
@@ -2750,7 +2750,7 @@ export default function App() {
         <button
           onClick={() => setIsAddModalOpen(true)}
           title="Tambah Transaksi"
-          className={`flex items-center justify-center gap-2 mb-4 rounded-xl bg-primary text-on-primary font-bold text-sm shadow-[0_4px_16px_rgba(78,222,163,0.25)] hover:opacity-90 active:scale-[0.98] transition-all ${isSidebarCollapsed ? 'w-11 h-11 mx-auto' : 'w-full px-4 py-3'}`}
+          className={`flex items-center justify-center gap-2 mb-4 rounded-xl bg-primary text-on-primary font-bold text-sm shadow-[0_4px_16px_rgba(10,92,168,0.25)] hover:opacity-90 active:scale-[0.98] transition-all ${isSidebarCollapsed ? 'w-11 h-11 mx-auto' : 'w-full px-4 py-3'}`}
         >
           <PlusCircle className="w-5 h-5 shrink-0" />
           {!isSidebarCollapsed && 'Tambah Transaksi'}
@@ -2939,9 +2939,9 @@ export default function App() {
       <div className={`flex-grow min-h-screen pb-28 md:pb-8 flex flex-col relative z-10 w-full min-w-0 ${isSidebarCollapsed ? 'md:ml-20' : 'md:ml-64'} transition-[margin] duration-200`}>
         <div className="max-w-md md:max-w-5xl w-full mx-auto pt-4 md:pt-10 px-4 md:px-8">
           {/* Mobile persistent header */}
-          <div className="w-full flex justify-center items-center gap-2 pb-3 md:hidden border-b border-overlay/5 mb-3">
-            <BrandLogo className="w-7 h-7 text-primary shrink-0" glow={false} />
-            <span className="font-headline-md text-2xl font-bold text-primary tracking-tight glow-text-primary">
+          <div className={`app-band md:hidden -mx-4 -mt-4 px-4 pt-5 flex justify-center items-center gap-2 ${activeTab === 'home' && pendingInvitations.length === 0 ? 'pb-[172px] -mb-[156px]' : 'pb-5 mb-4'}`}>
+            <BrandLogo className="w-7 h-7 text-white shrink-0" glow={false} />
+            <span className="font-headline-md text-2xl font-extrabold text-white tracking-tight">
               KantongKu
             </span>
           </div>
@@ -3207,34 +3207,34 @@ export default function App() {
 
 
       {/* FIXED BOTTOM HUD NAVIGATION (Verbatim mockups layout) */}
-      <nav className="bottom-nav-bar md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-50 rounded-t-2xl bg-surface/70 border-t border-overlay/5 backdrop-blur-2xl px-6 pt-2 pb-6 shadow-[0_-4px_30px_rgba(0,0,0,0.5)]">
+      <nav className="bottom-nav-bar md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-50 rounded-t-[24px] px-4 pt-2.5 pb-5 shadow-[0_-6px_24px_rgba(8,50,110,0.28)]">
         <div className="flex justify-between items-center relative">
           
           {/* TAB: Home */}
           <button 
             onClick={() => setActiveTab('home')}
-            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 ${activeTab === 'home' ? 'text-primary scale-110 drop-shadow-[0_0_8px_rgba(78,222,163,0.3)]' : 'text-on-surface-variant/70 hover:text-on-surface'}`}
+            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 ${activeTab === 'home' ? 'text-white' : 'text-white/55 hover:text-white'}`}
           >
             <Home className="w-5 h-5" />
-            <span className="font-label-caps text-[9px] uppercase tracking-wider">{tr("Home")}</span>
+            <span className="text-[10px] font-semibold tracking-normal">{tr("Home")}</span>
           </button>
 
           {/* TAB: Wallet */}
           <button
             onClick={() => setActiveTab('wallet')}
-            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 ${activeTab === 'wallet' ? 'text-primary scale-110 drop-shadow-[0_0_8px_rgba(78,222,163,0.3)]' : 'text-on-surface-variant/70 hover:text-on-surface'}`}
+            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 ${activeTab === 'wallet' ? 'text-white' : 'text-white/55 hover:text-white'}`}
           >
             <Wallet className="w-5 h-5" />
-            <span className="font-label-caps text-[9px] uppercase tracking-wider">{tr("Wallet")}</span>
+            <span className="text-[10px] font-semibold tracking-normal">{tr("Wallet")}</span>
           </button>
 
           {/* TAB: Kalender */}
           <button
             onClick={() => setActiveTab('calendar')}
-            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 ${activeTab === 'calendar' ? 'text-primary scale-110 drop-shadow-[0_0_8px_rgba(78,222,163,0.3)]' : 'text-on-surface-variant/70 hover:text-on-surface'}`}
+            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 ${activeTab === 'calendar' ? 'text-white' : 'text-white/55 hover:text-white'}`}
           >
             <CalendarDays className="w-5 h-5" />
-            <span className="font-label-caps text-[9px] uppercase tracking-wider">{tr("Kalender")}</span>
+            <span className="text-[10px] font-semibold tracking-normal">{tr("Kalender")}</span>
           </button>
 
           {/* TAB ACTION EMBED: Add Float trigger — Revisi: warna disamakan
@@ -3248,10 +3248,10 @@ export default function App() {
           <div className="w-16 flex justify-center">
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="w-10 h-10 rounded-full bg-[#5bffb9] text-[#0e141f] flex items-center justify-center shadow-[0_4px_16px_rgba(78,222,163,0.35)] hover:scale-105 active:scale-90 transition-all font-bold group border border-overlay/10"
+              className="nav-fab transition-all font-bold group"
               title="Catat Baru"
             >
-              <PlusCircle className="w-5 h-5 text-[#0e141f] stroke-[2.5]" />
+              <PlusCircle className="w-6 h-6 text-white stroke-[2.2]" />
             </button>
           </div>
 
@@ -3259,29 +3259,29 @@ export default function App() {
               analisisnya sekarang tampil langsung di dalam Riwayat. */}
           <button
             onClick={() => setActiveTab('history')}
-            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 ${activeTab === 'history' ? 'text-primary scale-110 drop-shadow-[0_0_8px_rgba(78,222,163,0.3)]' : 'text-on-surface-variant/70 hover:text-on-surface'}`}
+            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 ${activeTab === 'history' ? 'text-white' : 'text-white/55 hover:text-white'}`}
           >
             <Receipt className="w-5 h-5" />
-            <span className="font-label-caps text-[9px] uppercase tracking-wider">{tr("Riwayat")}</span>
+            <span className="text-[10px] font-semibold tracking-normal">{tr("Riwayat")}</span>
           </button>
 
           {/* TAB: Profile */}
           <button
             onClick={() => setActiveTab('profile')}
-            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 ${activeTab === 'profile' ? 'text-primary scale-110 drop-shadow-[0_0_8px_rgba(78,222,163,0.3)]' : 'text-on-surface-variant/70 hover:text-on-surface'}`}
+            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 ${activeTab === 'profile' ? 'text-white' : 'text-white/55 hover:text-white'}`}
           >
             <User className="w-5 h-5" />
-            <span className="font-label-caps text-[9px] uppercase tracking-wider">{tr("Profil")}</span>
+            <span className="text-[10px] font-semibold tracking-normal">{tr("Profil")}</span>
           </button>
 
           {/* TAB: Setting — lihat SettingsView.tsx untuk daftar lengkap menu
               yang dipindah kesini dari Profil. */}
           <button
             onClick={() => setActiveTab('settings')}
-            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 relative ${activeTab === 'settings' ? 'text-primary scale-110 drop-shadow-[0_0_8px_rgba(78,222,163,0.3)]' : 'text-on-surface-variant/70 hover:text-on-surface'}`}
+            className={`flex flex-col items-center gap-1.5 focus:outline-none transition-all active:scale-95 duration-100 relative ${activeTab === 'settings' ? 'text-white' : 'text-white/55 hover:text-white'}`}
           >
             <Settings className="w-5 h-5" />
-            <span className="font-label-caps text-[9px] uppercase tracking-wider">{tr("Setting")}</span>
+            <span className="text-[10px] font-semibold tracking-normal">{tr("Setting")}</span>
             {pendingInvitations.length > 0 && (
               <span className="absolute top-0 right-0.5 w-2 h-2 rounded-full bg-rose-500 border border-background" />
             )}
