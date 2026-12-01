@@ -11,6 +11,7 @@ import {
   INITIAL_ACTIVITY_LOG
 } from './mockData';
 import { getDefaultProfile, formatRupiah, setActiveCurrency, startOfLocalDay, endOfLocalDay } from './utils';
+import { drainAllocations, shiftWallet, findNegative } from './lib/walletMath';
 import { t as tr, setActiveLanguage } from './i18n';
 import { disablePushNotifications } from './lib/pushNotifications';
 import { installTrialGate, TRIAL_EXPIRED_EVENT } from './lib/trialGate';
@@ -320,12 +321,22 @@ export default function App() {
         const loadedAccounts: Account[] = data.accounts ?? INITIAL_ACCOUNTS;
         const defaultPocketId = loadedPockets[0]?.id || 'pribadi';
 
-        setPockets(loadedPockets);
-        setTransactions(data.transactions ?? INITIAL_TRANSACTIONS);
-        setAccounts(loadedAccounts.map((a: Account) => ({
-          ...a,
-          allocations: a.allocations || { [defaultPocketId]: a.balance }
+        // Wallet Paylater tidak punya alokasi (sisa alokasi lama dibuang agar tidak
+        // ikut terhitung di saldo kantong); saldo kantong selalu dihitung ulang dari
+        // alokasi wallet normal supaya tidak ada angka basi dari penyimpanan.
+        const normalizedAccounts: Account[] = loadedAccounts.map((a: Account) => {
+          if (a.type === 'paylater') {
+            const { allocations: _unused, ...rest } = a;
+            return rest as Account;
+          }
+          return { ...a, allocations: a.allocations || { [defaultPocketId]: a.balance } };
+        });
+        setPockets(loadedPockets.map((p: Pocket) => ({
+          ...p,
+          balance: normalizedAccounts.reduce((sum, a) => sum + (a.type === 'paylater' ? 0 : (a.allocations?.[p.id] || 0)), 0),
         })));
+        setTransactions(data.transactions ?? INITIAL_TRANSACTIONS);
+        setAccounts(normalizedAccounts);
 
         // Retrofit: accounts created before the Top Up Wallet feature won't
         // have the 'topup' category saved yet — add it once, transparently.
@@ -924,7 +935,7 @@ export default function App() {
     // berbeda dari sum(allocations)-nya lagi.
     const nextPockets = pockets.map(p => ({
       ...p,
-      balance: nextAccounts.reduce((sum, a) => sum + (a.allocations?.[p.id] || 0), 0),
+      balance: nextAccounts.reduce((sum, a) => sum + ((a.type === 'paylater' ? 0 : (a.allocations?.[p.id] || 0))), 0),
     }));
 
     // Increment budget spending if it matches categories
@@ -1165,7 +1176,7 @@ export default function App() {
     );
     const nextPockets = pockets.map(p => ({
       ...p,
-      balance: workAccounts.reduce((sum, a) => sum + (a.allocations?.[p.id] || 0), 0),
+      balance: workAccounts.reduce((sum, a) => sum + ((a.type === 'paylater' ? 0 : (a.allocations?.[p.id] || 0))), 0),
     }));
     const touchedCategories = new Set(created.map(t => t.category));
     const nextBudgets = budgets.map(b => {
@@ -1218,35 +1229,30 @@ export default function App() {
 
     const nextTransactions = transactions.filter(t => t.id !== id);
 
-    // Revert account balance and pocket allocation
-    const nextAccounts = accounts.map(a => {
-      if (a.id === target.accountId) {
-        // Task (revisi, poin 10): transaksi paylater yang masih 'unpaid'
-        // tidak pernah menyentuh allocations (lihat handleAddTransaction) —
-        // revert-nya juga cuma menurunkan outstanding, bukan delta alokasi.
-        if (target.paylaterStatus === 'unpaid') {
-          return { ...a, balance: Math.max(0, a.balance - target.amount) };
-        }
-        const delta = target.type === 'incoming' ? -target.amount : target.amount;
-        const currentAllocations = a.allocations || {};
-        const pocketAlloc = currentAllocations[target.pocketId] || 0;
-        return {
-          ...a,
-          balance: Math.max(0, a.balance + delta),
-          allocations: {
-            ...currentAllocations,
-            [target.pocketId]: Math.max(0, pocketAlloc + delta)
-          }
-        };
+    // Batalkan efek transaksi pada wallet: saldo dan alokasi kantong bergeser SAMA
+    // besar. Kalau dana dari pemasukan ini sudah terpakai/dipindahkan sehingga saldo
+    // atau alokasi jadi minus, hapus ditolak (dulu diam-diam dipotong ke 0 yang
+    // membuat saldo wallet dan total dashboard berbeda).
+    let nextAccounts = accounts;
+    if (target.paylaterStatus === 'unpaid') {
+      // Transaksi paylater 'unpaid' tidak pernah menyentuh alokasi — cuma menurunkan outstanding.
+      nextAccounts = accounts.map(a => a.id === target.accountId ? { ...a, balance: Math.max(0, a.balance - target.amount) } : a);
+    } else {
+      nextAccounts = shiftWallet(accounts, target.accountId, target.pocketId, target.type === 'incoming' ? -target.amount : target.amount);
+      const bad = findNegative(nextAccounts, target.accountId, target.pocketId);
+      if (bad) {
+        const accName = accounts.find(a => a.id === target.accountId)?.name || target.accountId;
+        const pocketLabel = pockets.find(p => p.id === target.pocketId)?.name || target.pocketId;
+        alert(`Transaksi tidak bisa dihapus: dana dari pemasukan ini sudah terpakai atau dipindahkan, sehingga ${bad === 'balance' ? `saldo wallet "${accName}"` : `alokasi kantong "${pocketLabel}" di wallet "${accName}"`} akan menjadi minus.\n\nKembalikan atau alokasikan ulang dananya dari menu Wallet terlebih dahulu.`);
+        return;
       }
-      return a;
-    });
+    }
 
     // pocket.balance direkomputasi dari nextAccounts — lihat komentar sama
     // di handleAddTransaction.
     const nextPockets = pockets.map(p => ({
       ...p,
-      balance: nextAccounts.reduce((sum, a) => sum + (a.allocations?.[p.id] || 0), 0),
+      balance: nextAccounts.reduce((sum, a) => sum + ((a.type === 'paylater' ? 0 : (a.allocations?.[p.id] || 0))), 0),
     }));
 
     // Rollback budget spent counters
@@ -1346,23 +1352,12 @@ export default function App() {
       return true;
     }
 
-    // 1. Revert original transaction balance changes
-    let nextAccounts = accounts.map(a => {
-      if (a.id === originalTrans.accountId) {
-        const delta = originalTrans.type === 'incoming' ? -originalTrans.amount : originalTrans.amount;
-        const currentAllocations = a.allocations || {};
-        const pocketAlloc = currentAllocations[originalTrans.pocketId] || 0;
-        return {
-          ...a,
-          balance: Math.max(0, a.balance + delta),
-          allocations: {
-            ...currentAllocations,
-            [originalTrans.pocketId]: Math.max(0, pocketAlloc + delta)
-          }
-        };
-      }
-      return a;
-    });
+    // 1. Batalkan efek transaksi asli (tanpa pembatas 0 — hasil sementara boleh minus,
+    //    dicek di akhir setelah efek baru diterapkan).
+    let nextAccounts = shiftWallet(
+      accounts, originalTrans.accountId, originalTrans.pocketId,
+      originalTrans.type === 'incoming' ? -originalTrans.amount : originalTrans.amount
+    );
 
     // Sama seperti handleAddTransaction: tolak kalau saldo akun TUJUAN tidak
     // cukup — dicek terhadap nextAccounts yang SUDAH di-revert dari efek
@@ -1387,29 +1382,29 @@ export default function App() {
       }
     }
 
-    // 2. Apply edited transaction balance changes
-    nextAccounts = nextAccounts.map(a => {
-      if (a.id === editedTrans.accountId) {
-        const delta = editedTrans.type === 'incoming' ? editedTrans.amount : -editedTrans.amount;
-        const currentAllocations = a.allocations || {};
-        const pocketAlloc = currentAllocations[editedTrans.pocketId] || 0;
-        return {
-          ...a,
-          balance: Math.max(0, a.balance + delta),
-          allocations: {
-            ...currentAllocations,
-            [editedTrans.pocketId]: Math.max(0, pocketAlloc + delta)
-          }
-        };
-      }
-      return a;
-    });
+    // 2. Terapkan efek transaksi hasil edit, lalu pastikan tidak ada saldo/alokasi yang minus.
+    nextAccounts = shiftWallet(
+      nextAccounts, editedTrans.accountId, editedTrans.pocketId,
+      editedTrans.type === 'incoming' ? editedTrans.amount : -editedTrans.amount
+    );
+    const badSpot = ([
+      [originalTrans.accountId, originalTrans.pocketId],
+      [editedTrans.accountId, editedTrans.pocketId],
+    ] as Array<[string, string]>)
+      .map(([accId, pocketId]) => ({ accId, pocketId, bad: findNegative(nextAccounts, accId, pocketId) }))
+      .find(x => x.bad);
+    if (badSpot) {
+      const accName = accounts.find(a => a.id === badSpot.accId)?.name || badSpot.accId;
+      const pocketLabel = pockets.find(p => p.id === badSpot.pocketId)?.name || badSpot.pocketId;
+      alert(`Perubahan tidak bisa disimpan: dana dari transaksi ini sudah terpakai atau dipindahkan, sehingga ${badSpot.bad === 'balance' ? `saldo wallet "${accName}"` : `alokasi kantong "${pocketLabel}" di wallet "${accName}"`} akan menjadi minus.\n\nKembalikan atau alokasikan ulang dananya dari menu Wallet terlebih dahulu.`);
+      return false;
+    }
 
     // pocket.balance direkomputasi dari nextAccounts — lihat komentar sama
     // di handleAddTransaction.
     const nextPockets = pockets.map(p => ({
       ...p,
-      balance: nextAccounts.reduce((sum, a) => sum + (a.allocations?.[p.id] || 0), 0),
+      balance: nextAccounts.reduce((sum, a) => sum + ((a.type === 'paylater' ? 0 : (a.allocations?.[p.id] || 0))), 0),
     }));
 
     // Update the transaction in the list
@@ -1607,7 +1602,7 @@ export default function App() {
 
     const nextPockets = pockets.map(p => ({
       ...p,
-      balance: nextAccounts.reduce((sum, a) => sum + (a.allocations?.[p.id] || 0), 0),
+      balance: nextAccounts.reduce((sum, a) => sum + ((a.type === 'paylater' ? 0 : (a.allocations?.[p.id] || 0))), 0),
     }));
 
     const nextBudgets = budgets.map((b) => {
@@ -1760,30 +1755,25 @@ export default function App() {
     // Shift both balance and the default-pocket allocation bucket together
     // (mirrors handleEditAccount's balance-difference pattern) so every
     // pocket's aggregate total stays mathematically unchanged.
+    // Dana diambil dari kantong utama dulu, sisanya dari kantong lain pada wallet
+    // sumber, lalu masuk ke wallet tujuan di kantong YANG SAMA. Saldo wallet dan
+    // alokasi bergerak sama besar, total tiap kantong tidak berubah.
+    const drained = drainAllocations(sourceAccount.allocations || {}, amount, defaultPocketId);
     const nextAccounts = accounts.map(a => {
       if (a.id === fromAccountId) {
-        const currentAllocations = a.allocations || {};
-        const oldAlloc = currentAllocations[defaultPocketId] || 0;
-        return {
-          ...a,
-          balance: Math.max(0, a.balance - amount),
-          allocations: { ...currentAllocations, [defaultPocketId]: Math.max(0, oldAlloc - amount) }
-        };
+        return { ...a, balance: a.balance - amount, allocations: drained.next };
       }
       if (a.id === toAccountId) {
-        const currentAllocations = a.allocations || {};
-        const oldAlloc = currentAllocations[defaultPocketId] || 0;
-        return {
-          ...a,
-          balance: a.balance + amount,
-          allocations: { ...currentAllocations, [defaultPocketId]: oldAlloc + amount }
-        };
+        const nextAlloc: Record<string, number> = { ...(a.allocations || {}) };
+        Object.entries(drained.taken).forEach(([pid, v]) => { nextAlloc[pid] = (nextAlloc[pid] || 0) + v; });
+        if (drained.shortfall > 0) nextAlloc[defaultPocketId] = (nextAlloc[defaultPocketId] || 0) + drained.shortfall;
+        return { ...a, balance: a.balance + amount, allocations: nextAlloc };
       }
       return a;
     });
 
     const nextPockets = pockets.map(p => {
-      const totalBalance = nextAccounts.reduce((sum, a) => sum + (a.allocations?.[p.id] || 0), 0);
+      const totalBalance = nextAccounts.reduce((sum, a) => sum + ((a.type === 'paylater' ? 0 : (a.allocations?.[p.id] || 0))), 0);
       return { ...p, balance: totalBalance };
     });
 
@@ -1947,26 +1937,25 @@ export default function App() {
     const nextAccounts = accounts.map(a => {
       if (a.id === updatedAccount.id) {
         const currentAllocations = a.allocations || {};
-        const oldDefaultAlloc = currentAllocations[defaultPocketId] || 0;
+        // Saldo dikurangi: ambil dari kantong utama dulu, lalu kantong lain (tidak ada
+        // lagi pemotongan ke 0 yang membuat alokasi lebih besar dari saldo).
+        const nextAllocations = diff < 0
+          ? drainAllocations(currentAllocations, -diff, defaultPocketId).next
+          : { ...currentAllocations, [defaultPocketId]: (currentAllocations[defaultPocketId] || 0) + diff };
 
         return {
           ...updatedAccount,
           balance: a.balance + diff,
-          allocations: {
-            ...currentAllocations,
-            [defaultPocketId]: Math.max(0, oldDefaultAlloc + diff)
-          }
+          allocations: nextAllocations
         };
       }
       return a;
     });
 
-    const nextPockets = pockets.map(p => {
-      if (p.id === defaultPocketId) {
-        return { ...p, balance: Math.max(0, p.balance + diff) };
-      }
-      return p;
-    });
+    const nextPockets = pockets.map(p => ({
+      ...p,
+      balance: nextAccounts.reduce((sum, a) => sum + (a.type === 'paylater' ? 0 : (a.allocations?.[p.id] || 0)), 0),
+    }));
 
     const editAccountLog = logActivity(`Wallet '${updatedAccount.name}' diperbarui`, 'wallet', 'wallet');
     setPockets(nextPockets);
@@ -1978,14 +1967,14 @@ export default function App() {
     const accountToDelete = accounts.find(a => a.id === id);
     if (!accountToDelete) return;
 
-    // Subtract this wallet's pocket allocations from each pocket's balance
-    const nextPockets = pockets.map(p => {
-      const allocatedAmount = accountToDelete.allocations?.[p.id] || 0;
-      return { ...p, balance: Math.max(0, p.balance - allocatedAmount) };
-    });
-
     // Remove wallet
     const nextAccounts = accounts.filter(a => a.id !== id);
+
+    // Saldo kantong dihitung ulang dari alokasi wallet yang tersisa.
+    const nextPockets = pockets.map(p => ({
+      ...p,
+      balance: nextAccounts.reduce((sum, a) => sum + (a.type === 'paylater' ? 0 : (a.allocations?.[p.id] || 0)), 0),
+    }));
 
     // Keep transaction history completely untouched!
     const deleteAccountLog = logActivity(`Wallet '${accountToDelete.name}' dihapus`, 'wallet', 'wallet');
@@ -2023,7 +2012,7 @@ export default function App() {
     // Recompute pocket balances by summing up allocations across all accounts
     const nextPockets = pockets.map(p => {
       const totalBalance = nextAccounts.reduce((sum, a) => {
-        return sum + (a.allocations?.[p.id] || 0);
+        return sum + ((a.type === 'paylater' ? 0 : (a.allocations?.[p.id] || 0)));
       }, 0);
       return { ...p, balance: totalBalance };
     });

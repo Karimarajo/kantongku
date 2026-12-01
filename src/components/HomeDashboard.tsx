@@ -3,6 +3,7 @@ import { Pocket, Transaction, Notification, UserProfile, Category, Account, Budg
 import type { AppSettings } from './ProfileView';
 import BrandLogo from './BrandLogo';
 import { formatRupiah, formatDate, getCategoryColorHex } from '../utils';
+import { totalWalletBalance } from '../lib/walletMath';
 import { t as tr, getActiveLanguage } from '../i18n';
 import { useHorizontalDragScroll } from '../hooks/useHorizontalDragScroll';
 import CategoryIcon from './CategoryIcon';
@@ -301,7 +302,9 @@ export default function HomeDashboard({
   }, [accounts, topUpAccountId]);
 
   // Calculate dynamic totals
-  const totalBalance = pockets.reduce((sum, p) => sum + p.balance, 0);
+  // Total Saldo = jumlah saldo asli semua wallet (tanpa Paylater), sama persis dengan
+  // yang tampil di menu Wallet — bukan jumlah saldo kantong yang bisa melenceng.
+  const totalBalance = totalWalletBalance(accounts);
 
   // Total Pengeluaran Bulan Ini (Task 6) — sum of every 'outgoing'
   // transaction in the current calendar month/year, the entry point into
