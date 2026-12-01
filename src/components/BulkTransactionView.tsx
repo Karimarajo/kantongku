@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Brain, Loader, Trash2, CheckCircle2, AlertTriangle, Plus, PencilLine } from 'lucide-react';
+import { Brain, Loader, Trash2, CheckCircle2, AlertTriangle, Plus, PencilLine, Paperclip, X } from 'lucide-react';
 import { Pocket, Account, Category, Transaction, SharedPocketBundle } from '../types';
 import { formatRupiah, localDateKey, startOfLocalDay } from '../utils';
 import { t as tr } from '../i18n';
@@ -54,6 +54,8 @@ export default function BulkTransactionView({
   pockets, accounts, categories, sharedPockets = [], onAddSharedTransaction, onSave, onSaved,
 }: BulkTransactionViewProps) {
   const [text, setText] = useState('');
+  const [file, setFile] = useState<{ name: string; mimeType: string; data: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<BulkRow[] | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -79,8 +81,27 @@ export default function BulkTransactionView({
     guessedDate: false, guessedCategory: false, guessedPocket: false, guessedAccount: false,
   });
 
+  const MAX_FILE_BYTES = 12 * 1024 * 1024;
+  const handlePickFile = (f?: File | null) => {
+    if (!f) return;
+    setError('');
+    const lower = f.name.toLowerCase();
+    const mimeType = f.type || (lower.endsWith('.csv') ? 'text/csv' : lower.endsWith('.txt') ? 'text/plain' : lower.endsWith('.pdf') ? 'application/pdf' : '');
+    if (!/^(image\/|audio\/|application\/pdf$|text\/(plain|csv)$)/i.test(mimeType)) {
+      return setError(tr('Jenis berkas tidak didukung. Gunakan foto, PDF, audio, atau file teks/CSV.'));
+    }
+    if (f.size > MAX_FILE_BYTES) return setError(tr('Berkas terlalu besar (maks 12 MB).'));
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      setFile({ name: f.name, mimeType, data: result.includes(';base64,') ? result.split(';base64,')[1] : result });
+    };
+    reader.onerror = () => setError(tr('Gagal membaca berkas.'));
+    reader.readAsDataURL(f);
+  };
+
   const handleParse = async () => {
-    if (!text.trim()) return setError(tr('Mohon isi teks terlebih dahulu'));
+    if (!text.trim() && !file) return setError(tr('Isi teks atau unggah berkas terlebih dahulu'));
     setIsProcessing(true);
     setError('');
     setSaveErrors([]);
@@ -90,6 +111,7 @@ export default function BulkTransactionView({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: text,
+          file: file ? { mimeType: file.mimeType, data: file.data } : undefined,
           context: {
             categories: categories.map(c => ({ id: c.id, name: c.name })),
             pockets: pocketChoices.map(p => ({ id: p.id, name: p.name })),
@@ -104,7 +126,7 @@ export default function BulkTransactionView({
       }
       const data = await res.json();
       const items: any[] = Array.isArray(data.items) ? data.items : [];
-      if (items.length === 0) throw new Error(tr('AI tidak menemukan transaksi di teks ini. Coba tulis lebih jelas.'));
+      if (items.length === 0) throw new Error(tr('AI tidak menemukan transaksi di teks/berkas ini. Coba tulis atau unggah yang lebih jelas.'));
 
       const today = localDateKey();
       setRows(items.map((it) => {
@@ -266,6 +288,25 @@ export default function BulkTransactionView({
           <p className="text-[11px] text-on-surface-variant">
             {tr('Sebut tanggal, nominal, wallet, kategori, dan kantong. Yang tidak disebut bisa Anda isi di langkah berikutnya.')}
           </p>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <input
+            ref={fileInputRef} type="file" className="hidden"
+            accept="image/*,application/pdf,audio/*,text/plain,text/csv,.csv,.txt,.pdf"
+            onChange={(e) => { handlePickFile(e.target.files?.[0]); e.target.value = ''; }}
+          />
+          {file ? (
+            <div className="flex items-center gap-2 p-2.5 rounded-xl border border-primary/30 bg-primary/5 text-xs text-on-surface">
+              <Paperclip className="w-4 h-4 text-primary flex-shrink-0" />
+              <span className="flex-1 truncate">{file.name}</span>
+              <button type="button" aria-label={tr('Hapus berkas')} onClick={() => setFile(null)} className="p-1 text-rose-300 hover:bg-rose-500/10 rounded-lg"><X className="w-4 h-4" /></button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => fileInputRef.current?.click()} className="h-11 rounded-xl border border-dashed border-primary/40 text-primary text-xs font-semibold flex items-center justify-center gap-2 hover:bg-primary/5">
+              <Paperclip className="w-4 h-4" /> {tr('Unggah berkas (struk, mutasi, PDF, suara, CSV)')}
+            </button>
+          )}
+          <p className="text-[11px] text-on-surface-variant">{tr('AI akan membaca berkas lalu menguraikannya menjadi daftar transaksi. Anda tetap bisa meninjau dan mengedit sebelum menyimpan.')}</p>
         </div>
         <button type="button" disabled={isProcessing} onClick={handleParse} className="h-12 bg-primary text-on-primary font-headline-sm rounded-xl flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-60">
           {isProcessing ? <Loader className="w-5 h-5 animate-spin" /> : <Brain className="w-5 h-5" />} {tr('Uraikan via AI')}

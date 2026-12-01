@@ -331,7 +331,8 @@ ATURAN WAJIB:
    Kategori boleh berbeda per item bila masuk akal (mis. bensin -> transportasi) HANYA jika pengguna tidak menyebut satu kategori untuk semua.
 5. "tanggal": format YYYY-MM-DD, hasil resolusi RELATIF terhadap hari ini = ${today} ("kemarin", "lusa", "tanggal 25" tanpa bulan = tanggal 25 pada bulan/tahun terdekat yang tidak melewati hari ini). Kalau tidak disebut: string kosong "".
 6. "tipe": 'pengeluaran' kecuali jelas pemasukan (gaji, terima, dapat, jual).
-7. "catatan": nama singkat item, huruf awal kapital, tanpa angka/harga. Output hanya JSON valid sesuai skema.`;
+7. "catatan": nama singkat item, huruf awal kapital, tanpa angka/harga. Output hanya JSON valid sesuai skema.
+8. Jika pengguna melampirkan BERKAS (foto struk/nota, tangkapan layar mutasi/riwayat transaksi, PDF rekening koran, rekaman suara, atau file teks/CSV), baca isinya dan jadikan tiap baris/barang yang tertera sebagai satu item. Struk belanja: satu item per barang bila harga per barang terbaca; kalau tidak terbaca jelas, satu item untuk total struk dengan nama toko sebagai catatan. Mutasi/rekening koran: uang masuk/kredit = 'pemasukan', uang keluar/debit = 'pengeluaran'. Ambil tanggal dari berkas bila tertera. Teks pengguna (bila ada) adalah instruksi tambahan dan menang jika bertentangan. Jangan mengarang baris yang tidak terbaca.`;
 }
 
 const BULK_RESPONSE_SCHEMA = {
@@ -359,8 +360,25 @@ const BULK_RESPONSE_SCHEMA = {
 
 app.post("/api/parse-bulk", requireSession, requireActiveStatus, async (req, res) => {
   try {
-    const { prompt, context } = req.body || {};
-    if (!prompt || typeof prompt !== "string" || !prompt.trim()) {
+    const { context } = req.body || {};
+    const prompt: string = typeof req.body?.prompt === "string" ? req.body.prompt : "";
+    // Lampiran opsional: { mimeType, data(base64) } — struk, mutasi, PDF, suara, teks/CSV.
+    const fileIn = req.body?.file;
+    let filePart: { inlineData: { mimeType: string; data: string } } | null = null;
+    if (fileIn) {
+      const mime = String(fileIn.mimeType || "");
+      let b64 = typeof fileIn.data === "string" ? fileIn.data : "";
+      if (b64.includes(";base64,")) b64 = b64.split(";base64,")[1];
+      const okMime = /^(image\/(png|jpe?g|webp|heic|heif)|audio\/.+|application\/pdf|text\/(plain|csv))$/i.test(mime);
+      if (!okMime) {
+        return res.status(400).json({ error: "Jenis berkas tidak didukung. Gunakan foto (JPG/PNG/WebP), PDF, audio, atau file teks/CSV." });
+      }
+      if (!b64 || b64.length > 20 * 1024 * 1024) {
+        return res.status(400).json({ error: "Berkas kosong atau terlalu besar (maks sekitar 14 MB)." });
+      }
+      filePart = { inlineData: { mimeType: mime.toLowerCase(), data: b64 } };
+    }
+    if (!filePart && !prompt.trim()) {
       return res.status(400).json({ error: "Input teks tidak boleh kosong" });
     }
     if (prompt.length > 4000) {
@@ -373,7 +391,15 @@ app.post("/api/parse-bulk", requireSession, requireActiveStatus, async (req, res
     const aiInstance = new GoogleGenAI({ apiKey: apiKey as string, httpOptions: { headers: { 'User-Agent': 'aistudio-build' } } });
     const response = await generateContentWithRetry(aiInstance, {
       model: "gemini-3.5-flash-lite",
-      contents: [{ role: "user", parts: [{ text: `Parse input berikut menjadi banyak transaksi: "${prompt}"` }] }],
+      contents: [{
+        role: "user",
+        parts: [
+          { text: filePart
+              ? `Baca berkas terlampir dan uraikan menjadi banyak transaksi.${prompt.trim() ? ` Instruksi tambahan dari pengguna: "${prompt}"` : ""}`
+              : `Parse input berikut menjadi banyak transaksi: "${prompt}"` },
+          ...(filePart ? [filePart] : []),
+        ],
+      }],
       config: {
         systemInstruction: buildBulkSystemInstruction(context || {}),
         responseMimeType: "application/json",
