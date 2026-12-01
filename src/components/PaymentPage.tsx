@@ -244,8 +244,9 @@ export default function PaymentPage() {
                 disabled={loading || !price || !email}
                 className="w-full h-14 font-headline-sm rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all shadow-md mt-2 bg-landing-accent text-landing-on-accent disabled:opacity-50"
               >
+                {loading && <Loader2 className="w-5 h-5 animate-spin" />}
                 {loading ? 'Memproses...' : 'Bayar'}
-                <ArrowRight className="w-5 h-5" />
+                {!loading && <ArrowRight className="w-5 h-5" />}
               </button>
             </form>
           )}

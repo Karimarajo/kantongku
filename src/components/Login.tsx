@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Lock, ExternalLink } from 'lucide-react';
+import { Lock, ExternalLink, Loader2 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
 interface LoginProps {
@@ -220,7 +220,7 @@ export default function Login({ onLogin, defaultEmail = '', trialExpiredEmail = 
         <div className="w-full flex flex-col items-center gap-4">
           <div ref={buttonRef} className="flex justify-center" />
           {loading && (
-            <span className="text-xs text-on-surface-variant/70">Memproses login...</span>
+            <span className="text-xs text-on-surface-variant/70 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Memproses login...</span>
           )}
 
           {devLoginAvailable && (
@@ -230,7 +230,7 @@ export default function Login({ onLogin, defaultEmail = '', trialExpiredEmail = 
               disabled={devLoading}
               className="text-xs font-label-caps uppercase tracking-wider text-amber-400 hover:text-amber-300 border border-amber-500/30 bg-amber-500/10 rounded-full px-4 py-2 transition-colors disabled:opacity-50"
             >
-              {devLoading ? 'Memproses...' : '[DEV] Login sebagai Test User'}
+              {devLoading ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Memproses...</span> : '[DEV] Login sebagai Test User'}
             </button>
           )}
 

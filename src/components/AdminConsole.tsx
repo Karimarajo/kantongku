@@ -28,7 +28,7 @@ import {
   X,
   Mail,
   MapPin,
-  BellRing,
+  BellRing, Loader2
 } from 'lucide-react';
 
 interface Order {
@@ -693,8 +693,8 @@ export default function AdminConsole() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-body-bg text-on-surface-variant">
-        Memuat...
+      <div className="min-h-screen flex items-center justify-center bg-body-bg text-on-surface-variant gap-2">
+        <Loader2 className="w-5 h-5 animate-spin" /> Memuat...
       </div>
     );
   }
@@ -739,8 +739,8 @@ export default function AdminConsole() {
               disabled={loginLoading}
               className="w-full h-14 font-headline-sm rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all bg-primary text-on-primary disabled:opacity-50"
             >
-              {loginLoading ? 'Memproses...' : 'Masuk'}
-              <ArrowRight className="w-5 h-5" />
+              {loginLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : null}{loginLoading ? 'Memproses...' : 'Masuk'}
+              {!loginLoading && <ArrowRight className="w-5 h-5" />}
             </button>
           </form>
         </div>
@@ -832,7 +832,7 @@ export default function AdminConsole() {
         {tab === 'dashboard' && (
           <div className="flex flex-col gap-6">
             {!stats ? (
-              <p className="text-sm text-on-surface-variant/60">Memuat statistik...</p>
+              <p className="text-sm text-on-surface-variant/60 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Memuat statistik...</p>
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1345,7 +1345,7 @@ export default function AdminConsole() {
             </div>
 
             {!analytics ? (
-              <p className="text-sm text-on-surface-variant/60">Memuat analitik...</p>
+              <p className="text-sm text-on-surface-variant/60 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Memuat analitik...</p>
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1527,7 +1527,7 @@ export default function AdminConsole() {
                       disabled={replyingId === m.id || !(replyDrafts[m.id] || '').trim()}
                       className="self-start flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-primary text-on-primary hover:opacity-90 transition-all disabled:opacity-50"
                     >
-                      <Send className="w-3.5 h-3.5" /> {replyingId === m.id ? 'Mengirim...' : 'Kirim Balasan'}
+                      {replyingId === m.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />} {replyingId === m.id ? 'Mengirim...' : 'Kirim Balasan'}
                     </button>
                   </div>
                 </div>
@@ -1553,7 +1553,7 @@ export default function AdminConsole() {
             </div>
 
             {activityLogLoading ? (
-              <p className="text-sm text-on-surface-variant/60 py-6 text-center">Memuat...</p>
+              <p className="text-sm text-on-surface-variant/60 py-6 flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Memuat...</p>
             ) : activityLogError ? (
               <p className="text-sm text-rose-400 py-6 text-center">{activityLogError}</p>
             ) : activityLogModal.entries.length === 0 ? (
@@ -1587,7 +1587,7 @@ export default function AdminConsole() {
             </div>
 
             {openLogLoading ? (
-              <p className="text-sm text-on-surface-variant/60 py-6 text-center">Memuat...</p>
+              <p className="text-sm text-on-surface-variant/60 py-6 flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Memuat...</p>
             ) : openLogError ? (
               <p className="text-sm text-rose-400 py-6 text-center">{openLogError}</p>
             ) : openLogModal.entries.length === 0 ? (

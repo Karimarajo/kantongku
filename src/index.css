@@ -428,8 +428,8 @@ body {
 }
 
 /* Landing page — SocialProofToast.tsx (poin 6): slide-up + fade sederhana
-   tiap notifikasi baru muncul. Independen dari token --color-*/--color-
-   landing-* (cuma animasi transform/opacity), jadi aman dipakai di landing
+   tiap notifikasi baru muncul. Independen dari token warna --color-xxx
+   dan --color-landing-xxx (cuma animasi transform/opacity), jadi aman dipakai di landing
    page yang punya sistem warna sendiri. */
 @keyframes toast-slide-in {
   from { transform: translateY(16px); opacity: 0; }

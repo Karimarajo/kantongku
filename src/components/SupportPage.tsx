@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Mail, MessageSquare, ArrowRight, CheckCircle2, ChevronLeft } from 'lucide-react';
+import { User, Mail, MessageSquare, ArrowRight, CheckCircle2, ChevronLeft, Loader2 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
 const CATEGORIES = ['Pertanyaan', 'Saran', 'Keluhan', 'Laporan Bug', 'Lainnya'] as const;
@@ -161,8 +161,9 @@ export default function SupportPage() {
               disabled={loading}
               className="w-full h-14 font-headline-sm rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all shadow-md mt-2 bg-primary text-on-primary disabled:opacity-50"
             >
+              {loading && <Loader2 className="w-5 h-5 animate-spin" />}
               {loading ? 'Mengirim...' : 'Kirim Pesan'}
-              <ArrowRight className="w-5 h-5" />
+              {!loading && <ArrowRight className="w-5 h-5" />}
             </button>
           </form>
         )}

@@ -43,7 +43,7 @@ import SharedPocketsView from './components/SharedPocketsView';
 const TOPUP_CATEGORY: Category = { id: 'topup', name: 'Top Up Saldo', icon: 'piggy', color: 'teal' };
 
 // Icons for navigation
-import { Home, Wallet, PlusCircle, User, Receipt, Users, ChevronsLeft, ChevronsRight, LogOut, X, BookOpen, Tag, History, CreditCard, LifeBuoy, CalendarDays, Settings } from 'lucide-react';
+import { Home, Wallet, PlusCircle, User, Receipt, Users, ChevronsLeft, ChevronsRight, LogOut, X, BookOpen, Tag, History, CreditCard, LifeBuoy, CalendarDays, Settings, Loader2 } from 'lucide-react';
 
 
 // Task: pengingat/notifikasi push server-side harus mengikuti waktu
@@ -2666,8 +2666,8 @@ export default function App() {
   // second while GET /api/me is still in flight.
   if (checkingSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-body-bg text-on-surface-variant text-sm">
-        Memuat...
+      <div className="min-h-screen flex items-center justify-center bg-body-bg text-on-surface-variant text-sm gap-2">
+        <Loader2 className="w-5 h-5 animate-spin" /> Memuat...
       </div>
     );
   }
